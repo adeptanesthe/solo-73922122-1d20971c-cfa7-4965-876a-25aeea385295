@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from .core import APIError, store
 from .demo import run_walkthrough
+from .bg_api import bg_router
 from .parsing import (
     parse_backward_payload,
     parse_edit_payload,
@@ -42,6 +43,11 @@ app = FastAPI(
         "* Backward submits upstream voxel gradients for a view and returns "
         "sparse point gradients routed to the point ids that won at that time.\n"
         "* Edits mentioning unknown point ids reject the entire request.\n\n"
+        "**Background negatives:** register per-frame first-echo ray scans at "
+        "`POST /background/registrations`, then batch-classify voxels at "
+        "`POST /background/query` as `background` / `occupied` / `conflict` / "
+        "`unknown`. Run `POST /demo/background` to see which labels change "
+        "when the first echo is masked.\n\n"
         "Start with `POST /demo/walkthrough` or expand the examples below."
     ),
 )
@@ -571,3 +577,8 @@ for alias in ("/frames", "/point_clouds", "/point-clouds", "/pointcloud"):
 app.include_router(router)
 app.include_router(router, prefix="/api", include_in_schema=False)
 app.include_router(router, prefix="/api/v1", include_in_schema=False)
+
+# Background-negative evidence / label API, same prefix treatment.
+app.include_router(bg_router)
+app.include_router(bg_router, prefix="/api", include_in_schema=False)
+app.include_router(bg_router, prefix="/api/v1", include_in_schema=False)
